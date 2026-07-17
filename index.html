@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1528" />
+    <title>碧蓝竞拍推演室</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ocean-noise"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="碧蓝竞拍推演室首页">
+        <span class="brand-mark">AL</span>
+        <span><strong>竞拍推演室</strong><small>AZUR AUCTION LAB</small></span>
+      </a>
+      <div class="header-actions">
+        <button class="ghost-button" id="atlas-button">公开图鉴 <span id="atlas-count">0</span></button>
+        <button class="ghost-button" id="rules-button">规则说明</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero-strip">
+        <div>
+          <p class="eyebrow">BLIND VAULT · SEALED BID / 04 BIDDERS</p>
+          <h1>别为未知付钱，<em>为情报定价。</em></h1>
+        </div>
+        <div class="scenario-controls" aria-label="场景设置">
+          <label>局号<input id="seed-input" value="AL-0721" maxlength="16" /></label>
+          <label>随机仓高<output id="height-output">6—18 格</output></label>
+          <button class="primary-button compact" id="new-game-button">生成新局</button>
+        </div>
+      </section>
+
+      <section class="round-track" id="round-track" aria-label="竞拍轮次；已结束轮次可点击复盘"></section>
+
+      <div class="workspace">
+        <section class="board-panel panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">LOT 01 / SEALED HOLD</p>
+              <h2>隐藏仓库</h2>
+            </div>
+            <div class="board-legend">
+              <span><i class="legend-dot public"></i>公共情报</span>
+              <span><i class="legend-dot private"></i>个人情报</span>
+            </div>
+          </div>
+          <div class="board-frame">
+            <div class="coordinates top" id="column-coordinates"></div>
+            <div class="coordinates left" id="row-coordinates"></div>
+            <div class="board" id="board" aria-label="隐藏拍品棋盘"></div>
+            <div class="scanline"></div>
+          </div>
+          <div class="board-footer">
+            <span id="board-summary">10 × 8 / 未知货物</span>
+            <span>「公开图鉴」已载明 120 件拍品的精确身价</span>
+          </div>
+        </section>
+
+        <aside class="auction-panel panel">
+          <div class="status-row">
+            <div><small id="round-status-label">当前轮次</small><strong id="round-label">01 / 05</strong></div>
+            <div><small>落槌系数</small><strong id="factor-label">× 2.0</strong></div>
+            <div><small>你的预算</small><strong id="budget-label">15,000,000 资金</strong></div>
+          </div>
+
+          <section class="intel-section">
+            <div class="section-title"><span>情报记录</span><small id="intel-view-label">最新在前 · 滚动可查</small></div>
+            <div class="intel-stream" id="intel-stream" aria-live="polite"></div>
+            <div class="choice-prompt" id="choice-prompt"><strong>个人情报 · 三择一</strong><span>择一解锁本轮报价；未观者永不公开。</span></div>
+            <div class="personal-choices" id="personal-choices"></div>
+          </section>
+
+          <section class="bidders-section">
+            <div class="section-title"><span>竞拍席</span><small id="bidder-view-label">上一轮公开报价</small></div>
+            <div class="bidders" id="bidders"></div>
+          </section>
+
+          <section class="bid-console" id="bid-console">
+            <div class="section-title"><span>你的报价</span><small id="minimum-bid-label">可报 0 · 可低于上一轮</small></div>
+            <div class="bid-input-wrap">
+              <input id="bid-input" type="number" min="0" max="15000000" step="1" inputmode="numeric" />
+              <span>资金</span>
+            </div>
+            <div class="quick-bids" id="quick-bids"></div>
+            <button class="primary-button submit-bid" id="submit-bid-button">提交密封报价</button>
+            <button class="primary-button next-round hidden" id="next-round-button">进入下一轮 · 收取新情报</button>
+            <p class="bid-hint" id="bid-hint">先择一项个人事件，再落笔本轮报价。</p>
+          </section>
+
+          <section class="result-card hidden" id="result-card" aria-live="polite"></section>
+        </aside>
+      </div>
+
+      <section class="valuation-dock panel" id="valuation-dock" aria-label="固定于底部的概率预测器，拖动顶边或用方向键调整高度">
+        <div class="valuation-dock-heading">
+          <div>
+            <p class="eyebrow">POSTERIOR SIGNAL / WEIGHTED KDE</p>
+            <h2>概率预测器</h2>
+          </div>
+          <div class="valuation-dock-status">
+            <small id="known-lots-label">已识别 0 件</small>
+            <span id="valuation-model-label">80% 推断区间</span>
+          </div>
+        </div>
+        <div class="review-context hidden" id="review-context">
+          <div><small>ROUND REVIEW</small><strong id="review-context-label"></strong></div>
+          <button type="button" id="exit-review-button">返回最新状态</button>
+        </div>
+        <div class="valuation-dock-body">
+          <section class="valuation-summary" aria-label="总价与面积估计">
+            <div class="valuation-headline">
+              <div><small>预期总价</small><strong id="total-estimate">—</strong></div>
+              <div><small>实际使用面积</small><strong id="area-estimate">—</strong></div>
+            </div>
+            <div class="valuation-range">
+              <div><small>推断下界</small><strong id="range-low">—</strong></div>
+              <span class="range-line"><i id="range-confidence"></i></span>
+              <div><small>推断上界</small><strong id="range-high">—</strong></div>
+            </div>
+            <p class="known-value">已确认拍品价值 <strong id="known-value">0 资金</strong></p>
+          </section>
+
+          <section class="kde-panel" aria-label="总价后验概率密度">
+            <div class="kde-heading">
+              <div><strong>总价概率密度</strong><small>加权高斯核密度估计</small></div>
+              <small id="kde-bandwidth-label">带宽 —</small>
+            </div>
+            <svg class="kde-chart" id="valuation-kde" viewBox="0 0 760 190" role="img" aria-label="总价后验 KDE 曲线"></svg>
+            <div class="kde-legend">
+              <span><i class="expected-mark"></i>预期 <b id="kde-expected-label">—</b></span>
+              <span><i class="mode-mark"></i>峰值 <b id="kde-mode-label">—</b></span>
+              <span><i class="interval-mark"></i>80% 区间</span>
+            </div>
+          </section>
+
+          <section class="rarity-predictions" aria-label="各稀有度预测">
+            <div class="section-title"><span>稀有度拆分</span><small>数量 · 价值 · 区间</small></div>
+            <div class="rarity-estimates" id="rarity-estimates"></div>
+          </section>
+        </div>
+        <button type="button" class="valuation-resize-handle" id="valuation-resize-handle" role="separator" aria-orientation="horizontal" aria-label="拖动或用上下方向键调整概率预测器高度"><span></span></button>
+      </section>
+
+      <section class="history-panel panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">BID LEDGER</p><h2>竞价记录</h2></div>
+          <p>点击已结束的轮次，可复盘当轮情报、估值与公开报价。</p>
+        </div>
+        <div class="history-empty" id="history-empty">尚无报价记录——第一锤还未落下。</div>
+        <div class="history-table-wrap hidden" id="history-table-wrap">
+          <table>
+            <thead><tr><th>轮次</th><th>落槌线</th><th>你</th><th>企业号</th><th>赤城</th><th>欧根</th><th>结果</th></tr></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="atlas-dialog">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">PUBLIC ARCHIVE</p><h2>全员公开图鉴</h2></div>
+        <button class="dialog-close" data-close="atlas-dialog" aria-label="关闭图鉴">×</button>
+      </div>
+      <p class="dialog-intro">41 张原始组合素材已拆分为 120 件独立拍品，图鉴载明每件的原图图标、占格尺寸与精确身价；稀有度卡片所示为当前素材的样本价格范围。</p>
+      <div class="rarity-ranges" id="rarity-ranges"></div>
+      <div class="atlas-grid" id="atlas-grid"></div>
+    </dialog>
+
+    <dialog id="rules-dialog" class="rules-dialog">
+      <div class="dialog-heading">
+        <div><p class="eyebrow">RULESET / PROTOTYPE 0.1</p><h2>当前规则解释</h2></div>
+        <button class="dialog-close" data-close="rules-dialog" aria-label="关闭规则">×</button>
+      </div>
+      <ol class="rules-list">
+        <li><strong>竞拍标的</strong><p>整座隐藏仓库。仓高按局号在 6—18 格随机；低于 12 格时真实下边界是隐藏情报，只显示 10×12 探索区。拍品是 1×1 至 3×3 的矩形，无重叠放入 10×N 棋盘。</p></li>
+        <li><strong>公开信息</strong><p>所有人可查 120 件拍品的稀有度、尺寸、图标和精确价格；仓库内容起初隐藏。</p></li>
+        <li><strong>情报阶段</strong><p>每轮报价前随机触发一项公共事件，再从三项个人事件中选择一项。除随机完整展示外，已触发的事件类型不会对同一玩家重复；单格价值极值只报告数值，不展示拍品。</p></li>
+        <li><strong>竞价阶段</strong><p>4 人同时密封报价，没有最低报价，允许报 0 或低于上一轮。揭晓后若最高价 ≥ 次高价 × 当轮系数，立即落槌。</p></li>
+        <li><strong>胜负与收益</strong><p>得标者支付自己的报价并取得仓库。净收益 = 仓库真实价值 − 成交价；同价按本局随机席位顺序决定。</p></li>
+      </ol>
+      <p class="assumption-note">这是便于讨论的第一版假设。棋盘宽度、结算对象或事件语义如果与你的原规则不同，下一版可直接替换。</p>
+    </dialog>
+
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "azurlane-bid-toy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "catalog": "node scripts/catalog-report.mjs",
+    "icons": "node scripts/build-icons.mjs",
+    "dev": "node server.mjs",
+    "test": "node --test --test-isolation=none"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.3"
+  }
+}
